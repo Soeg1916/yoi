@@ -30,7 +30,7 @@
       }
     }
   </style>
-  <!-- Preload images so transitions feel instant -->
+
   <link rel="preload" as="image" href="./images/image1.gif">
   <link rel="preload" as="image" href="./images/image2.gif">
   <link rel="preload" as="image" href="./images/image3.gif">
@@ -39,25 +39,32 @@
   <link rel="preload" as="image" href="./images/image6.gif">
   <link rel="preload" as="image" href="./images/image7.gif">
 </head>
+
 <body class="gradient-background">
-  <main class="flex items-center justify-center h-screen">
-    <section class="flex flex-col items-center p-4">
+  <!-- h-screen FIXED -->
+  <main class="flex items-center justify-center min-h-screen overflow-x-hidden">
+    <section class="flex flex-col items-center p-4 max-w-full">
+
+      <!-- IMAGE: desktop same, mobile allowed to shrink -->
       <img
         id="imageDisplay"
         src="./images/image1.gif"
         alt="Cute kitten with flowers"
-        class="rounded-md h-[300px] object-cover"
+        class="rounded-md h-[300px] max-w-full object-cover"
       />
-      <h1 id="valentineQuestion" class="text-4xl font-bold italic text-[#bd1e59] my-4">
+
+      <h1 id="valentineQuestion" class="text-4xl font-bold italic text-[#bd1e59] my-4 text-center">
         Will you be my Valentine Hori༼ つ ◕‿◕ ༽つ?
       </h1>
-      <div id="responseButtons" class="flex gap-4 pt-5 items-center">
+
+      <div id="responseButtons" class="flex gap-4 pt-5 items-center flex-wrap justify-center">
         <button
           id="yesButton"
           class="bounce inline-flex items-center justify-center whitespace-nowrap rounded-md text-xl font-medium cursor-pointer px-4 py-2 bg-green-500 text-white transition-all duration-300 ease-in-out hover:bg-green-400 min-h-12 min-w-[75px]"
         >
           Yes
         </button>
+
         <button
           id="noButton"
           class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-xl font-medium cursor-pointer px-4 py-2 bg-red-500 text-white transition-colors hover:bg-red-700 h-12 min-w-[75px]"
@@ -65,10 +72,11 @@
           No
         </button>
       </div>
+
     </section>
   </main>
 
-  <script>
+<script>
 (() => {
   const yesButton = document.getElementById('yesButton');
   const noButton = document.getElementById('noButton');
@@ -101,22 +109,22 @@
   ];
 
   const NO_BUTTON_MESSAGES = [
-  'No',                      // Question: "Will you be my Valentine? 💕"
-  'Umm... no ',             // Question: "Please sweetiee🥺"
-  "B-But no! 😖",             // Question: "B-But B-but"
-  "Don't do this to me :(",   // Question: "Just say yes, please! 💘"
-  "If you click here anymore...)💔", // Question: "You're the one I want as my Valentine! 🥰"
-  "Y-You're trapped now hehe",      // Question: "Last chance! Will you be my Valentine? 🥺"
-];
+    'No',
+    'Umm... no ',
+    "B-But no! 😖",
+    "Don't do this to me :(",
+    "If you click here anymore...)💔",
+    "Y-You're trapped now hehe",
+  ];
 
-const VALENTINE_QUESTIONS = [
-  "Will you be my Valentine? 💕",
-  "Please sweetiee 🥺",
-  "B-But B-but...",
-  "Just say yes pwease! ",
-  "I really really want you as my Valentine! 🥺",
-  "I'm not gonna let it load anymore until you say yes 🥺"
-];
+  const VALENTINE_QUESTIONS = [
+    "Will you be my Valentine? 💕",
+    "Please sweetiee 🥺",
+    "B-But B-but...",
+    "Just say yes pwease! ",
+    "I really really want you as my Valentine! 🥺",
+    "I'm not gonna let it load anymore until you say yes 🥺"
+  ];
 
   let noClickCount = 0;
   let buttonHeight = 48;
@@ -126,23 +134,20 @@ const VALENTINE_QUESTIONS = [
   noButton.addEventListener('click', () => {
     if (noClickCount >= MAX_NO_CLICKS) return;
 
-    // increase counter first
     noClickCount++;
 
-    // Update question
     valentineQuestion.textContent = VALENTINE_QUESTIONS[noClickCount];
-
-    // Update image and alt
     imageDisplay.src = IMAGE_PATHS[noClickCount];
     imageDisplay.alt = ALT_TEXTS[noClickCount];
-
-    // Update "No" button text
     noButton.textContent = NO_BUTTON_MESSAGES[noClickCount];
 
-    // Grow the "Yes" button
-    buttonHeight += GROWTH_PER_CLICK;
-    buttonWidth += GROWTH_PER_CLICK;
-    fontSize += FONT_GROWTH_PER_CLICK;
+    // MOBILE SAFETY CAP (does nothing on desktop)
+    const maxSize = Math.min(window.innerWidth - 32, 320);
+
+    buttonHeight = Math.min(buttonHeight + GROWTH_PER_CLICK, maxSize);
+    buttonWidth  = Math.min(buttonWidth  + GROWTH_PER_CLICK, maxSize);
+    fontSize     = fontSize + FONT_GROWTH_PER_CLICK;
+
     yesButton.style.height = `${buttonHeight}px`;
     yesButton.style.width = `${buttonWidth}px`;
     yesButton.style.fontSize = `${fontSize}px`;
@@ -151,11 +156,10 @@ const VALENTINE_QUESTIONS = [
   yesButton.addEventListener('click', () => {
     imageDisplay.src = IMAGE_PATHS[IMAGE_PATHS.length - 1];
     imageDisplay.alt = ALT_TEXTS[ALT_TEXTS.length - 1];
-    valentineQuestion.textContent = valentineQuestion.textContent =
+    valentineQuestion.textContent =
 "Yayyy!! :3 💕I really really love you more than I could say in words I really do & I'm so happy you said yesss my baby. For eternity ♾️";
     responseButtons.style.display = 'none';
 
-    // Confetti
     const heart = confetti.shapeFromPath({
       path: 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z',
     });
